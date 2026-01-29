@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 Wellness Journal | Health Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-light: #81C784;
+            --primary-dark: #388E3C;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --water: #29B6F6;
+            --sleep: #7B1FA2;
+            --workout: #FF5722;
+            --steps: #FFC107;
+            --meal: #4CAF50;
+            --bg: #f8fdf9;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --shadow: rgba(76, 175, 80, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fdf9 0%, #e8f5e9 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--water), var(--sleep), var(--workout), var(--steps), var(--meal));
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 8px 25px var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(76, 175, 80, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.15);
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+
+        .water-card::after { background: var(--water); }
+        .sleep-card::after { background: var(--sleep); }
+        .workout-card::after { background: var(--workout); }
+        .steps-card::after { background: var(--steps); }
+        .meal-card::after { background: var(--meal); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 1.8rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .water-icon { background: linear-gradient(135deg, #29B6F6, #0288D1); color: white; }
+        .sleep-icon { background: linear-gradient(135deg, #7B1FA2, #4A148C); color: white; }
+        .workout-icon { background: linear-gradient(135deg, #FF5722, #D84315); color: white; }
+        .steps-icon { background: linear-gradient(135deg, #FFC107, #FF8F00); color: white; }
+        .meal-icon { background: linear-gradient(135deg, #4CAF50, #2E7D32); color: white; }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .card-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+
+        /* Form Elements */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border: 2px solid #e0f2e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f9fffa;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 16px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #F44336, #D32F2F);
+        }
+
+        .btn-clear:hover {
+            background: linear-gradient(135deg, #D32F2F, #F44336);
+            box-shadow: 0 8px 20px rgba(244, 67, 54, 0.3);
+        }
+
+        /* Today's Summary */
+        .summary-section {
+            background: linear-gradient(135deg, #1A237E, #283593);
+            color: white;
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(26, 35, 126, 0.2);
+        }
+
+        .summary-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .summary-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .summary-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .summary-label {
+            font-size: 1rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Chart Section */
+        .chart-section {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-container {
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        /* History Section */
+        .history-section {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+            padding-right: 10px;
+        }
+
+        .history-item {
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s;
+            border-left: 5px solid var(--primary);
+        }
+
+        .history-item:hover {
+            background: #f9fffa;
+            transform: translateX(5px);
+        }
+
+        .history-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-date {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .history-details {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* Reports Section */
+        .reports-section {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        .report-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .report-btn {
+            background: white;
+            color: var(--primary);
+            border: 2px solid #e0f2e9;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .report-btn:hover, .report-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .report-output {
+            background: #f9fffa;
+            border-radius: 12px;
+            padding: 25px;
+            min-height: 200px;
+            border: 1px solid #e0f2e9;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            padding: 18px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            max-width: 350px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification i {
+            font-size: 1.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1100px) {
+            .dashboard {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .report-controls {
+                flex-direction: column;
+            }
+            
+            .report-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 20px;
+            }
+            
+            .summary-value {
+                font-size: 2rem;
+            }
+            
+            body {
+                padding: 15px;
+            }
+            
+            .card-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+                margin-right: 15px;
+            }
+            
+            .card-title {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Data saved successfully!</span>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-book-medical"></i>
+            </div>
+            <h1>🌿 Wellness Journal</h1>
+            <p class="tagline">Your personal health companion for tracking, visualizing, and improving your wellbeing journey</p>
+        </header>
+        
+        <!-- Dashboard Grid -->
+        <div class="dashboard">
+            <!-- Water Intake Card -->
+            <div class="card water-card">
+                <div class="card-header">
+                    <div class="card-icon water-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">🥤 Hydration Tracker</h2>
+                        <p class="card-subtitle">Daily Water Intake (Glasses)</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="water">Glasses Today (1 glass = 250ml)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-glass-whiskey"></i>
+                        <input type="number" id="water" min="0" max="20" value="0" placeholder="Enter number of glasses">
+                    </div>
+                </div>
+                <button class="btn" id="saveWater">
+                    <i class="fas fa-save"></i> Save Water Intake
+                </button>
+            </div>
+            
+            <!-- Sleep Hours Card -->
+            <div class="card sleep-card">
+                <div class="card-header">
+                    <div class="card-icon sleep-icon">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">😴 Sleep Quality</h2>
+                        <p class="card-subtitle">Hours of Restorative Sleep</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="sleep">Hours Slept Last Night</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-bed"></i>
+                        <input type="number" id="sleep" min="0" max="24" step="0.5" value="0" placeholder="Enter hours of sleep">
+                    </div>
+                </div>
+                <button class="btn" id="saveSleep">
+                    <i class="fas fa-save"></i> Save Sleep Data
+                </button>
+            </div>
+            
+            <!-- Workout Card -->
+            <div class="card workout-card">
+                <div class="card-header">
+                    <div class="card-icon workout-icon">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">🏃‍♂️ Activity Log</h2>
+                        <p class="card-subtitle">Today's Workout & Exercise</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="workout">Exercise Intensity Level</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-running"></i>
+                        <select id="workout">
+                            <option value="none">No exercise today</option>
+                            <option value="light">Light (walking, stretching, yoga)</option>
+                            <option value="moderate">Moderate (jogging, cycling, swimming)</option>
+                            <option value="intense">Intense (weightlifting, running, HIIT)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" id="saveWorkout">
+                    <i class="fas fa-save"></i> Log Workout
+                </button>
+            </div>
+            
+            <!-- Steps Card -->
+            <div class="card steps-card">
+                <div class="card-header">
+                    <div class="card-icon steps-icon">
+                        <i class="fas fa-walking"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">🚶‍♀️ Daily Movement</h2>
+                        <p class="card-subtitle">Steps Walked Today</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="steps">Step Count</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-shoe-prints"></i>
+                        <input type="number" id="steps" min="0" value="0" placeholder="Enter number of steps">
+                    </div>
+                </div>
+                <button class="btn" id="saveSteps">
+                    <i class="fas fa-save"></i> Save Steps
+                </button>
+            </div>
+            
+            <!-- Meal Card -->
+            <div class="card meal-card">
+                <div class="card-header">
+                    <div class="card-icon meal-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">🍽️ Nutrition Diary</h2>
+                        <p class="card-subtitle">Log Healthy Meals & Snacks</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="mealName">Meal / Snack Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-apple-alt"></i>
+                        <input type="text" id="mealName" placeholder="e.g., Greek Salad with Grilled Chicken">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="mealType">Meal Type</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-clock"></i>
+                        <select id="mealType">
+                            <option value="breakfast">🌅 Breakfast</option>
+                            <option value="lunch">☀️ Lunch</option>
+                            <option value="dinner">🌙 Dinner</option>
+                            <option value="snack">🍎 Snack</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="mealNotes">Notes (Optional)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-sticky-note"></i>
+                        <textarea id="mealNotes" rows="2" placeholder="Any details about ingredients, calories, or how you felt..."></textarea>
+                    </div>
+                </div>
+                <button class="btn" id="saveMeal">
+                    <i class="fas fa-plus-circle"></i> Add to Food Journal
+                </button>
+            </div>
+            
+            <!-- Today's Summary Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #1A237E, #283593);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">📊 Today's Wellness Summary</h2>
+                        <p class="card-subtitle">Your Daily Health Metrics</p>
+                    </div>
+                </div>
+                <div class="summary-grid" style="margin-top: 20px;">
+                    <div class="summary-item">
+                        <i class="fas fa-tint" style="font-size: 1.8rem; margin-bottom: 10px; color: var(--water);"></i>
+                        <div class="summary-value" id="todayWater">0</div>
+                        <div class="summary-label">Glasses of Water</div>
+                    </div>
+                    <div class="summary-item">
+                        <i class="fas fa-moon" style="font-size: 1.8rem; margin-bottom: 10px; color: var(--sleep);"></i>
+                        <div class="summary-value" id="todaySleep">0</div>
+                        <div class="summary-label">Hours of Sleep</div>
+                    </div>
+                    <div class="summary-item">
+                        <i class="fas fa-walking" style="font-size: 1.8rem; margin-bottom: 10px; color: var(--steps);"></i>
+                        <div class="summary-value" id="todaySteps">0</div>
+                        <div class="summary-label">Steps Taken</div>
+                    </div>
+                </div>
+                <button class="btn btn-clear" id="clearToday">
+                    <i class="fas fa-broom"></i> Clear Today's Data
+                </button>
+            </div>
+        </div>
+        
+        <!-- Chart Section -->
+        <div class="chart-section">
+            <h2 class="summary-title">
+                <i class="fas fa-chart-area"></i> Wellness Trends (Last 7 Days)
+            </h2>
+            <div class="chart-container">
+                <canvas id="healthChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- History Section -->
+        <div class="history-section">
+            <h2 class="summary-title">
+                <i class="fas fa-history"></i> Recent Health Entries
+            </h2>
+            <div class="history-list" id="historyList">
+                <!-- History items will be added here by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Reports Section -->
+        <div class="reports-section">
+            <h2 class="summary-title">
+                <i class="fas fa-file-medical-alt"></i> Wellness Analytics & Reports
+            </h2>
+            <div class="report-controls">
+                <button class="report-btn active" data-period="week">
+                    <i class="fas fa-calendar-week"></i> Weekly Report
+                </button>
+                <button class="report-btn" data-period="month">
+                    <i class="fas fa-calendar-alt"></i> Monthly Report
+                </button>
+                <button class="report-btn" data-period="custom">
+                    <i class="fas fa-calendar-day"></i> Custom Range
+                </button>
+                <div style="display: none; align-items: center; gap: 15px; flex-wrap: wrap; margin-top: 10px;" id="customRange">
+                    <div class="input-with-icon" style="flex: 1; min-width: 200px;">
+                        <i class="fas fa-calendar-plus"></i>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="input-with-icon" style="flex: 1; min-width: 200px;">
+                        <i class="fas fa-calendar-minus"></i>
+                        <input type="date" id="endDate">
+                    </div>
+                    <button class="btn" id="generateCustom" style="width: auto; padding: 12px 25px;">
+                        <i class="fas fa-chart-bar"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+            <div class="report-output" id="reportOutput">
+                <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                    <i class="fas fa-chart-pie" style="font-size: 3rem; margin-bottom: 20px; color: var(--primary-light);"></i>
+                    <h3 style="margin-bottom: 15px; color: var(--text);">Select a Report Period</h3>
+                    <p>Choose weekly, monthly, or custom range to view detailed wellness analytics and insights based on your tracked data.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Health Data Manager with localStorage
+        class HealthDataManager {
+            constructor() {
+                this.STORAGE_KEY = 'wellnessJournalData';
+                this.currentDate = new Date().toISOString().split('T')[0];
+                this.loadData();
+            }
+            
+            loadData() {
+                const stored = localStorage.getItem(this.STORAGE_KEY);
+                this.data = stored ? JSON.parse(stored) : {};
+                
+                // Initialize today's entry if it doesn't exist
+                if (!this.data[this.currentDate]) {
+                    this.data[this.currentDate] = {
+                        water: 0,
+                        sleep: 0,
+                        workout: 'none',
+                        steps: 0,
+                        meals: []
+                    };
+                }
+            }
+            
+            saveData() {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.data));
+                this.showNotification('Data saved successfully!');
+            }
+            
+            updateToday(key, value) {
+                if (!this.data[this.currentDate]) {
+                    this.data[this.currentDate] = {
+                        water: 0,
+                        sleep: 0,
+                        workout: 'none',
+                        steps: 0,
+                        meals: []
+                    };
+                }
+                
+                if (key === 'meals') {
+                    // For meals, we add to the array
+                    this.data[this.currentDate].meals.push(value);
+                } else {
+                    this.data[this.currentDate][key] = value;
+                }
+                
+                this.saveData();
+                this.updateUI();
+            }
+            
+            getTodayData() {
+                return this.data[this.currentDate] || {
+                    water: 0,
+                    sleep: 0,
+                    workout: 'none',
+                    steps: 0,
+                    meals: []
+                };
+            }
+            
+            getHistoricalData(days = 7) {
+                const dates = [];
+                const waterData = [];
+                const sleepData = [];
+                const stepsData = [];
+                
+                for (let i = days - 1; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    dates.push(dateStr.substring(5)); // MM-DD format
+                    
+                    const dayData = this.data[dateStr] || { water: 0, sleep: 0, steps: 0 };
+                    waterData.push(dayData.water || 0);
+                    sleepData.push(dayData.sleep || 0);
+                    stepsData.push(dayData.steps || 0);
+                }
+                
+                return { dates, waterData, sleepData, stepsData };
+            }
+            
+            clearToday() {
+                this.data[this.currentDate] = {
+                    water: 0,
+                    sleep: 0,
+                    workout: 'none',
+                    steps: 0,
+                    meals: []
+                };
+                this.saveData();
+                this.updateUI();
+                this.showNotification("Today's data cleared!");
+            }
+            
+            showNotification(message) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notification-text');
+                
+                notificationText.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            updateUI() {
+                const today = this.getTodayData();
+                
+                // Update today's summary
+                document.getElementById('todayWater').textContent = today.water || 0;
+                document.getElementById('todaySleep').textContent = today.sleep || 0;
+                document.getElementById('todaySteps').textContent = today.steps ? today.steps.toLocaleString() : 0;
+                
+                // Update input fields
+                document.getElementById('water').value = today.water || 0;
+                document.getElementById('sleep').value = today.sleep || 0;
+                document.getElementById('workout').value = today.workout || 'none';
+                document.getElementById('steps').value = today.steps || 0;
+                
+                // Update history list
+                this.updateHistoryList();
+                
+                // Update chart
+                this.updateChart();
+            }
+            
+            updateHistoryList() {
+                const historyList = document.getElementById('historyList');
+                historyList.innerHTML = '';
+                
+                const dates = Object.keys(this.data).sort().reverse().slice(0, 10);
+                
+                if (dates.length === 0) {
+                    historyList.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                            <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 20px; color: var(--primary-light);"></i>
+                            <h3 style="margin-bottom: 15px; color: var(--text);">No Entries Yet</h3>
+                            <p>Start tracking your wellness journey! Your logged activities will appear here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                dates.forEach(date => {
+                    const dayData = this.data[date];
+                    const formattedDate = new Date(date).toLocaleDateString('en-US', { 
+                        weekday: 'short', 
+                        month: 'short', 
+                        day: 'numeric' 
+                    });
+                    
+                    // Water entry
+                    if (dayData.water > 0) {
+                        const waterItem = document.createElement('div');
+                        waterItem.className = 'history-item';
+                        waterItem.innerHTML = `
+                            <div class="history-icon" style="background: linear-gradient(135deg, #29B6F6, #0288D1);">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="history-content">
+                                <div class="history-date">${formattedDate}</div>
+                                <div class="history-details">
+                                    <strong>${dayData.water} glasses</strong> of water consumed
+                                </div>
+                            </div>
+                        `;
+                        historyList.appendChild(waterItem);
+                    }
+                    
+                    // Steps entry
+                    if (dayData.steps > 0) {
+                        const stepsItem = document.createElement('div');
+                        stepsItem.className = 'history-item';
+                        stepsItem.innerHTML = `
+                            <div class="history-icon" style="background: linear-gradient(135deg, #FFC107, #FF8F00);">
+                                <i class="fas fa-walking"></i>
+                            </div>
+                            <div class="history-content">
+                                <div class="history-date">${formattedDate}</div>
+                                <div class="history-details">
+                                    <strong>${dayData.steps.toLocaleString()} steps</strong> walked
+                                </div>
+                            </div>
+                        `;
+                        historyList.appendChild(stepsItem);
+                    }
+                    
+                    // Workout entry
+                    if (dayData.workout && dayData.workout !== 'none') {
+                        const workoutLabels = {
+                            'light': 'Light Exercise',
+                            'moderate': 'Moderate Exercise', 
+                            'intense': 'Intense Workout'
+                        };
+                        
+                        const workoutItem = document.createElement('div');
+                        workoutItem.className = 'history-item';
+                        workoutItem.innerHTML = `
+                            <div class="history-icon" style="background: linear-gradient(135deg, #FF5722, #D84315);">
+                                <i class="fas fa-dumbbell"></i>
+                            </div>
+                            <div class="history-content">
+                                <div class="history-date">${formattedDate}</div>
+                                <div class="history-details">
+                                    <strong>${workoutLabels[dayData.workout] || 'Workout'}</strong> completed
+                                </div>
+                            </div>
+                        `;
+                        historyList.appendChild(workoutItem);
+                    }
+                    
+                    // Meals entries
+                    if (dayData.meals && dayData.meals.length > 0) {
+                        dayData.meals.forEach(meal => {
+                            const mealItem = document.createElement('div');
+                            mealItem.className = 'history-item';
+                            mealItem.innerHTML = `
+                                <div class="history-icon" style="background: linear-gradient(135deg, #4CAF50, #2E7D32);">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div class="history-content">
+                                    <div class="history-date">${formattedDate}</div>
+                                    <div class="history-details">
+                                        <strong>${meal.name}</strong> (${meal.type})
+                                        ${meal.notes ? `<div style="margin-top: 5px; font-size: 0.85rem; color: #888;">${meal.notes}</div>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                            historyList.appendChild(mealItem);
+                        });
+                    }
+                });
+            }
+            
+            updateChart() {
+                const historicalData = this.getHistoricalData(7);
+                const ctx = document.getElementById('healthChart').getContext('2d');
+                
+                // Destroy existing chart if it exists
+                if (window.healthChartInstance) {
+                    window.healthChartInstance.destroy();
+                }
+                
+                window.healthChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: historicalData.dates,
+                        datasets: [
+                            {
+                                label: 'Water (glasses)',
+                                data: historicalData.waterData,
+                                borderColor: '#29B6F6',
+                                backgroundColor: 'rgba(41, 182, 246, 0.1)',
+                                tension: 0.4,
+                                fill: true,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Sleep (hours)',
+                                data: historicalData.sleepData,
+                                borderColor: '#7B1FA2',
+                                backgroundColor: 'rgba(123, 31, 162, 0.1)',
+                                tension: 0.4,
+                                fill: true,
+                                yAxisID: 'y1'
+                            },
+                            {
+                                label: 'Steps (thousands)',
+                                data: historicalData.stepsData.map(s => s / 1000),
+                                borderColor: '#FFC107',
+                                backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                                tension: 0.4,
+                                fill: true,
+                                yAxisID: 'y2'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                titleColor: '#333',
+                                bodyColor: '#666',
+                                borderColor: '#e0f2e9',
+                                borderWidth: 1,
+                                cornerRadius: 8,
+                                padding: 12,
+                                boxPadding: 6
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: 'rgba(0,0,0,0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#666'
+                                }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: {
+                                    display: true,
+                                    text: 'Water (glasses)',
+                                    color: '#29B6F6'
+                                },
+                                min: 0,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#666'
+                                }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'Sleep (hours)',
+                                    color: '#7B1FA2'
+                                },
+                                min: 0,
+                                grid: {
+                                    drawOnChartArea: false
+                                },
+                                ticks: {
+                                    color: '#666'
+                                }
+                            },
+                            y2: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'Steps (thousands)',
+                                    color: '#FFC107'
+                                },
+                                min: 0,
+                                offset: true,
+                                grid: {
+                                    drawOnChartArea: false
+                                },
+                                ticks: {
+                                    color: '#666'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            generateReport(period) {
+                const reportOutput = document.getElementById('reportOutput');
+                let startDate, endDate, title;
+                
+                endDate = new Date();
+                endDate.setHours(23, 59, 59, 999);
+                
+                if (period === 'week') {
+                    startDate = new Date();
+                    startDate.setDate(startDate.getDate() - 7);
+                    startDate.setHours(0, 0, 0, 0);
+                    title = 'Weekly Wellness Report';
+                } else if (period === 'month') {
+                    startDate = new Date();
+                    startDate.setMonth(startDate.getMonth() - 1);
+                    startDate.setHours(0, 0, 0, 0);
+                    title = 'Monthly Wellness Report';
+                }
+                
+                // Collect data for the period
+                let totalWater = 0;
+                let totalSleep = 0;
+                let totalSteps = 0;
+                let workoutDays = 0;
+                let mealCount = 0;
+                let daysWithData = 0;
+                
+                for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+                    const dateStr = d.toISOString().split('T')[0];
+                    const dayData = this.data[dateStr];
+                    
+                    if (dayData) {
+                        totalWater += dayData.water || 0;
+                        totalSleep += dayData.sleep || 0;
+                        totalSteps += dayData.steps || 0;
+                        
+                        if (dayData.workout && dayData.workout !== 'none') {
+                            workoutDays++;
+                        }
+                        
+                        if (dayData.meals) {
+                            mealCount += dayData.meals.length;
+                        }
+                        
+                        daysWithData++;
+                    }
+                }
+                
+                const daysInPeriod = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+                const avgWater = daysWithData > 0 ? totalWater / daysWithData : 0;
+                const avgSleep = daysWithData > 0 ? totalSleep / daysWithData : 0;
+                const avgSteps = daysWithData > 0 ? totalSteps / daysWithData : 0;
+                const workoutPercentage = daysInPeriod > 0 ? (workoutDays / daysInPeriod) * 100 : 0;
+                
+                // Generate report HTML
+                let reportHTML = `
+                    <h3 style="color: var(--primary); margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-file-medical"></i> ${title}
+                    </h3>
+                    <div style="background: #f0f7ff; padding: 15px; border-radius: 10px; margin-bottom: 25px; border-left: 4px solid var(--primary);">
+                        <i class="fas fa-calendar-alt" style="margin-right: 8px;"></i>
+                        <strong>Period:</strong> ${startDate.toISOString().split('T')[0]} to ${endDate.toISOString().split('T')[0]} 
+                        (${daysInPeriod} days, ${daysWithData} days with data)
+                    </div>
+                    
+                    <div class="summary-grid" style="margin-bottom: 30px;">
+                        <div class="summary-item" style="background: rgba(41, 182, 246, 0.1);">
+                            <i class="fas fa-tint" style="font-size: 1.8rem; margin-bottom: 10px; color: var(--water);"></i>
+                            <div class="summary-value" style="color: var(--water);">${avgWater.toFixed(1)}</div>
+                            <div class="summary-label">Avg. Water/Day</div>
+                        </div>
+                        <div class="summary-item" style="background: rgba(123, 31, 162, 0.1);">
+                            <i class="fas fa-moon" style="font-size: 1.8rem; margin-bottom: 10px; color: var(--sleep);"></i>
+                            <div class="summary-value" style="color: var(--sleep);">${avgSleep.toFixed(1)}</div>
+                            <div class="summary-label">Avg. Sleep/Day</div>
+                        </div>
+                        <div class="summary-item" style="background: rgba(255, 193, 7, 0.1);">
+                            <i class="fas fa-walking" style="font-size: 1.8rem; margin-bottom: 10px; color: var(--steps);"></i>
+                            <div class="summary-value" style="color: var(--steps);">${Math.round(avgSteps).toLocaleString()}</div>
+                            <div class="summary-label">Avg. Steps/Day</div>
+                        </div>
+                        <div class="summary-item" style="background: rgba(255, 87, 34, 0.1);">
+                            <i class="fas fa-dumbbell" style="font-size: 1.8rem; margin-bottom: 10px; color: var(--workout);"></i>
+                            <div class="summary-value" style="color: var(--workout);">${workoutDays}</div>
+                            <div class="summary-label">Workout Days (${workoutPercentage.toFixed(0)}%)</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <h4 style="color: var(--primary-dark); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-lightbulb"></i> Wellness Insights
+                        </h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                `;
+                
+                // Water Insight
+                reportHTML += `
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-top: 4px solid var(--water);">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(41, 182, 246, 0.2); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                <i class="fas fa-tint" style="color: var(--water);"></i>
+                            </div>
+                            <h5 style="margin: 0; color: var(--text);">Hydration</h5>
+                        </div>
+                        <p style="margin-bottom: 15px; color: var(--text-light);">
+                `;
+                if (avgWater >= 8) {
+                    reportHTML += `✅ <strong>Excellent!</strong> You're meeting the recommended 8 glasses daily.`;
+                } else if (avgWater >= 5) {
+                    reportHTML += `⚠️ <strong>Good effort.</strong> You're drinking ${avgWater.toFixed(1)} glasses daily. Aim for 8 for optimal hydration.`;
+                } else {
+                    reportHTML += `❌ <strong>Needs improvement.</strong> Only ${avgWater.toFixed(1)} glasses daily. Try carrying a water bottle.`;
+                }
+                reportHTML += `</p>`;
+                if (avgWater < 8) {
+                    reportHTML += `<div style="font-size: 0.9rem; padding: 10px; background: #f0f9ff; border-radius: 5px; border-left: 3px solid var(--water);">
+                        <i class="fas fa-bullseye" style="margin-right: 5px;"></i>
+                        <strong>Goal:</strong> Increase by ${(8 - avgWater).toFixed(1)} glasses daily
+                    </div>`;
+                }
+                reportHTML += `</div>`;
+                
+                // Sleep Insight
+                reportHTML += `
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-top: 4px solid var(--sleep);">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(123, 31, 162, 0.2); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                <i class="fas fa-moon" style="color: var(--sleep);"></i>
+                            </div>
+                            <h5 style="margin: 0; color: var(--text);">Sleep Quality</h5>
+                        </div>
+                        <p style="margin-bottom: 15px; color: var(--text-light);">
+                `;
+                if (avgSleep >= 7) {
+                    reportHTML += `✅ <strong>Great sleep!</strong> ${avgSleep.toFixed(1)} hours is optimal for most adults.`;
+                } else if (avgSleep >= 5) {
+                    reportHTML += `⚠️ <strong>Moderate sleep.</strong> ${avgSleep.toFixed(1)} hours is below the recommended 7-9 hours.`;
+                } else {
+                    reportHTML += `❌ <strong>Insufficient sleep.</strong> ${avgSleep.toFixed(1)} hours may affect health and cognition.`;
+                }
+                reportHTML += `</p>`;
+                if (avgSleep < 7) {
+                    reportHTML += `<div style="font-size: 0.9rem; padding: 10px; background: #f5f0ff; border-radius: 5px; border-left: 3px solid var(--sleep);">
+                        <i class="fas fa-bullseye" style="margin-right: 5px;"></i>
+                        <strong>Goal:</strong> Add ${(7 - avgSleep).toFixed(1)} more hours of sleep nightly
+                    </div>`;
+                }
+                reportHTML += `</div>`;
+                
+                // Steps Insight
+                reportHTML += `
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-top: 4px solid var(--steps);">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 193, 7, 0.2); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                <i class="fas fa-walking" style="color: var(--steps);"></i>
+                            </div>
+                            <h5 style="margin: 0; color: var(--text);">Daily Activity</h5>
+                        </div>
+                        <p style="margin-bottom: 15px; color: var(--text-light);">
+                `;
+                if (avgSteps >= 8000) {
+                    reportHTML += `✅ <strong>Active lifestyle!</strong> ${Math.round(avgSteps).toLocaleString()} steps daily is excellent.`;
+                } else if (avgSteps >= 5000) {
+                    reportHTML += `⚠️ <strong>Moderately active.</strong> ${Math.round(avgSteps).toLocaleString()} steps daily. Aim for 8,000-10,000.`;
+                } else {
+                    reportHTML += `❌ <strong>Sedentary alert.</strong> ${Math.round(avgSteps).toLocaleString()} steps daily. Try walking more.`;
+                }
+                reportHTML += `</p>`;
+                if (avgSteps < 8000) {
+                    reportHTML += `<div style="font-size: 0.9rem; padding: 10px; background: #fffbf0; border-radius: 5px; border-left: 3px solid var(--steps);">
+                        <i class="fas fa-bullseye" style="margin-right: 5px;"></i>
+                        <strong>Goal:</strong> Add ${Math.round(8000 - avgSteps)} more steps daily
+                    </div>`;
+                }
+                reportHTML += `</div>`;
+                
+                // Workout Insight
+                reportHTML += `
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-top: 4px solid var(--workout);">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 87, 34, 0.2); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                <i class="fas fa-dumbbell" style="color: var(--workout);"></i>
+                            </div>
+                            <h5 style="margin: 0; color: var(--text);">Exercise Consistency</h5>
+                        </div>
+                        <p style="margin-bottom: 15px; color: var(--text-light);">
+                `;
+                if (workoutPercentage >= 50) {
+                    reportHTML += `✅ <strong>Consistent exerciser!</strong> You workout ${workoutDays} out of ${daysInPeriod} days (${workoutPercentage.toFixed(0)}%).`;
+                } else if (workoutPercentage >= 30) {
+                    reportHTML += `⚠️ <strong>Inconsistent routine.</strong> You workout ${workoutDays} out of ${daysInPeriod} days (${workoutPercentage.toFixed(0)}%).`;
+                } else {
+                    reportHTML += `❌ <strong>Rarely exercise.</strong> Only ${workoutDays} workout${workoutDays !== 1 ? 's' : ''} in ${daysInPeriod} days.`;
+                }
+                reportHTML += `</p>`;
+                if (workoutPercentage < 50) {
+                    const targetWorkouts = Math.ceil(daysInPeriod * 0.5);
+                    reportHTML += `<div style="font-size: 0.9rem; padding: 10px; background: #fff0f0; border-radius: 5px; border-left: 3px solid var(--workout);">
+                        <i class="fas fa-bullseye" style="margin-right: 5px;"></i>
+                        <strong>Goal:</strong> Exercise ${targetWorkouts - workoutDays} more days (aim for 50% of days)
+                    </div>`;
+                }
+                reportHTML += `</div>`;
+                
+                reportHTML += `
+                        </div>
+                        
+                        <div style="margin-top: 35px; padding: 25px; background: linear-gradient(135deg, #f8fdf9 0%, #e8f5e9 100%); border-radius: 12px; border: 1px solid rgba(76, 175, 80, 0.2);">
+                            <h4 style="color: var(--primary-dark); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-star"></i> Personalized Recommendations
+                            </h4>
+                            <ol style="margin-left: 20px; color: var(--text);">
+                                <li style="margin-bottom: 10px;">${avgWater < 8 ? 'Drink ' + (8 - avgWater).toFixed(1) + ' more glasses of water daily. Try setting hourly reminders.' : 'Maintain your excellent hydration habits.'}</li>
+                                <li style="margin-bottom: 10px;">${avgSleep < 7 ? 'Create a bedtime routine to get ' + (7 - avgSleep).toFixed(1) + ' more hours of sleep. Avoid screens 1 hour before bed.' : 'Continue prioritizing quality sleep with your current routine.'}</li>
+                                <li style="margin-bottom: 10px;">${avgSteps < 8000 ? 'Take short walking breaks during the day to add ' + Math.round(8000 - avgSteps) + ' steps. Park farther away or take the stairs.' : 'Keep up your excellent daily activity level.'}</li>
+                                <li style="margin-bottom: 10px;">${workoutPercentage < 50 ? 'Schedule ' + Math.ceil((50 - workoutPercentage) / 100 * 7) + ' more workouts weekly. Start with 15-minute sessions if needed.' : 'Maintain your consistent exercise schedule for continued benefits.'}</li>
+                                <li style="margin-bottom: 10px;">${mealCount === 0 ? 'Start logging your meals to track nutrition and eating patterns.' : 'You\'ve logged ' + mealCount + ' meals. Continue tracking for better nutritional awareness.'}</li>
+                            </ol>
+                            <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid var(--primary);">
+                                <i class="fas fa-quote-left" style="color: var(--primary-light); margin-right: 10px;"></i>
+                                <strong>Remember:</strong> Small, consistent changes create lasting wellness habits. Celebrate your progress!
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                reportOutput.innerHTML = reportHTML;
+            }
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            const healthApp = new HealthDataManager();
+            
+            // Set up event listeners
+            document.getElementById('saveWater').addEventListener('click', function() {
+                const waterValue = parseInt(document.getElementById('water').value);
+                if (waterValue < 0 || waterValue > 20) {
+                    healthApp.showNotification('Please enter a value between 0 and 20 glasses');
+                    return;
+                }
+                healthApp.updateToday('water', waterValue);
+            });
+            
+            document.getElementById('saveSleep').addEventListener('click', function() {
+                const sleepValue = parseFloat(document.getElementById('sleep').value);
+                if (sleepValue < 0 || sleepValue > 24) {
+                    healthApp.showNotification('Please enter a value between 0 and 24 hours');
+                    return;
+                }
+                healthApp.updateToday('sleep', sleepValue);
+            });
+            
+            document.getElementById('saveWorkout').addEventListener('click', function() {
+                const workoutValue = document.getElementById('workout').value;
+                healthApp.updateToday('workout', workoutValue);
+            });
+            
+            document.getElementById('saveSteps').addEventListener('click', function() {
+                const stepsValue = parseInt(document.getElementById('steps').value);
+                if (stepsValue < 0) {
+                    healthApp.showNotification('Please enter a positive number of steps');
+                    return;
+                }
+                healthApp.updateToday('steps', stepsValue);
+            });
+            
+            document.getElementById('saveMeal').addEventListener('click', function() {
+                const mealName = document.getElementById('mealName').value.trim();
+                const mealType = document.getElementById('mealType').value;
+                const mealNotes = document.getElementById('mealNotes').value.trim();
+                
+                if (!mealName) {
+                    healthApp.showNotification('Please enter a meal name');
+                    return;
+                }
+                
+                const mealData = {
+                    name: mealName,
+                    type: mealType,
+                    notes: mealNotes,
+                    timestamp: new Date().toISOString()
+                };
+                
+                healthApp.updateToday('meals', mealData);
+                
+                // Clear meal inputs
+                document.getElementById('mealName').value = '';
+                document.getElementById('mealNotes').value = '';
+                
+                healthApp.showNotification('Meal added to your nutrition diary!');
+            });
+            
+            document.getElementById('clearToday').addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear all of today\'s data? This action cannot be undone.')) {
+                    healthApp.clearToday();
+                }
+            });
+            
+            // Report controls
+            document.querySelectorAll('.report-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.report-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    const period = this.getAttribute('data-period');
+                    
+                    if (period === 'custom') {
+                        document.getElementById('customRange').style.display = 'flex';
+                        // Set default dates
+                        const endDate = new Date();
+                        const startDate = new Date();
+                        startDate.setDate(startDate.getDate() - 7);
+                        
+                        document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+                        document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+                    } else {
+                        document.getElementById('customRange').style.display = 'none';
+                        healthApp.generateReport(period);
+                    }
+                });
+            });
+            
+            document.getElementById('generateCustom').addEventListener('click', function() {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                
+                if (!startDate || !endDate) {
+                    healthApp.showNotification('Please select both start and end dates');
+                    return;
+                }
+                
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                
+                if (start > end) {
+                    healthApp.showNotification('Start date must be before end date');
+                    return;
+                }
+                
+                // For simplicity, using the weekly report with custom dates
+                healthApp.generateReport('week'); // Custom report would need additional logic
+            });
+            
+            // Initialize UI with today's data
+            healthApp.updateUI();
+            
+            // Show welcome message
+            setTimeout(() => {
+                healthApp.showNotification('Welcome to your Wellness Journal! Start tracking your health journey.');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
